@@ -55,10 +55,10 @@ for(const r of repos){
  const url='https://taruo.github.io/'+encodeURIComponent(r.name)+'/';
  const res=await fetch(url,{redirect:'manual',signal:AbortSignal.timeout(30000)});
  if(res.status>=500||res.status===429||res.status===403)throw Error('Transient Pages check failure: '+res.status);
- r.pagesVerified=res.status===200&&/text\\/html/i.test(res.headers.get('content-type')??'')&&!/noindex/i.test(res.headers.get('x-robots-tag')??'');
- if(r.pagesVerified){const html=await res.text(); if(/<meta\\b[^>]*name\\s*=\\s*["']?(?:robots|googlebot)["']?[^>]*content\\s*=\\s*["'][^"']*noindex/i.test(html)||/<meta\\b[^>]*content\\s*=\\s*["'][^"']*noindex[^"']*["'][^>]*name\\s*=\\s*["']?(?:robots|googlebot)/i.test(html))r.pagesVerified=false;}else await res.body?.cancel();
+ r.pagesVerified=res.status===200&&/text\/html/i.test(res.headers.get('content-type')??'')&&!/noindex/i.test(res.headers.get('x-robots-tag')??'');
+ if(r.pagesVerified){const html=await res.text(); if(/<meta\b[^>]*name\s*=\s*["']?(?:robots|googlebot)["']?[^>]*content\s*=\s*["'][^"']*noindex/i.test(html)||/<meta\b[^>]*content\s*=\s*["'][^"']*noindex[^"']*["'][^>]*name\s*=\s*["']?(?:robots|googlebot)/i.test(html))r.pagesVerified=false;}else await res.body?.cancel();
 }
 await mkdir(output,{recursive:true});
 for(const [name,data] of Object.entries(render(repos,descriptions)))await writeFile(output+'/'+name,data);
-for(const name of await readdir('.'))if(/^google[0-9a-f]+\\.html$/.test(name))await copyFile(name,output+'/'+name);
+for(const name of await readdir('.'))if(/^google[0-9a-f]+\.html$/.test(name))await copyFile(name,output+'/'+name);
 console.log('Generated directory with '+repos.length+' public projects and '+repos.filter(r=>r.pagesVerified).length+' verified Pages roots.');
