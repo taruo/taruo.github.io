@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://taruo.github.io/sitemap.xml
